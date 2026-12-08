@@ -51,7 +51,7 @@ int CPlugin_main(PluginInterface* interface) {
 	// - deltaTime setup
 	NEURAL_NETWORK->neurons[0].then = clock();
 	for(int n = 1; n < NEURAL_NETWORK->neuronCount; n++) {
-		NEURAL_NETWORK->neurons[n] = NEURAL_NETWORK->neurons[0];
+		NEURAL_NETWORK->neurons[n].then = NEURAL_NETWORK->neurons[0].then;
 	}
 
 	// Process neurons
@@ -60,6 +60,15 @@ int CPlugin_main(PluginInterface* interface) {
 		for(int i = 0; i < INPUT_COUNT; i++) {
 			((Neuron*)INPUT[i].target)->input += INPUT[i].input;
 			INPUT[i].input = 0.0;
+		}
+
+		// - Resolve Neurotransmitters
+		for(int n = 0; n < NEURAL_NETWORK->neuronCount; n++) {
+			for(int t = 0; t < NEURAL_NETWORK->ntmRegSize; t++) {
+				NEURAL_NETWORK->ntmReg[NEURAL_NETWORK->neurons[n].neurotransmitters[t].transmitter].applyFunc(
+					NEURAL_NETWORK, NEURAL_NETWORK->neurons[n].neurotransmitters[t].value
+				);
+			}
 		}
 
 		// - Update neuron
@@ -78,14 +87,14 @@ int CPlugin_main(PluginInterface* interface) {
 				continue;
 			}
 			else {
-				// Calculate membrane potrntial
+				// Calculate membrane potential
 				NEURAL_NETWORK->neurons[n].V += (deltaTime / NEURAL_NETWORK->neurons[n].tau) * (-(NEURAL_NETWORK->neurons[n].V - NEURAL_NETWORK->neurons[n].V_rest) + NEURAL_NETWORK->neurons[n].input);
 				NEURAL_NETWORK->neurons[n].input = 0.0;
 
 				if(NEURAL_NETWORK->neurons[n].V > NEURAL_NETWORK->neurons[n].V_threshold) {
 					NEURAL_NETWORK->neurons[n].V = NEURAL_NETWORK->neurons[n].V_reset;
-					double temp = NEURAL_NETWORK->neurons[n].V / NEURAL_NETWORK->neurons[n].outputCount;
-					for(int o = 0; o <= (int)NEURAL_NETWORK->neurons[n].outputCount; o++) {
+					double temp = NEURAL_NETWORK->neurons[n].V / (double)NEURAL_NETWORK->neurons[n].outputCount;
+					for(int o = 0; o <= NEURAL_NETWORK->neurons[n].outputCount; o++) {
 						((Neuron*)((Neuron**)NEURAL_NETWORK->neurons[n].output)[o])->input += (temp / NEURAL_NETWORK->neurons[n].synapticStrength[o]);
 					}
 				}
@@ -93,9 +102,9 @@ int CPlugin_main(PluginInterface* interface) {
 			}
 		}
 
-		// - Update output INDEV
+		// - Update output
 		for(int o = 0; o < OUTPUT_COUNT; o++) {
-			OUTPUT[o].output += ((Neuron*)OUTPUT[o].source)->V;
+			OUTPUT[o].output = ((Neuron*)OUTPUT[o].source)->V;
 		}
 	}
 

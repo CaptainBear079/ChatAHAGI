@@ -1,53 +1,80 @@
+// Includes
 #include "../../../Entity.h"
 #include "../../../plugin.h"
 #include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <math.h>
 
+// Defines
+// - Standard plugin info defines
 #define CPLUGIN__NAME "dev-test"
 #define CPLUGIN__MAJOR_V 0
 #define CPLUGIN__MINOR_V 1
 #define CPLUGIN__PATCH 0
 
+// - Exit codes
 #define EXIT_CODE__INTERFACE_NULL -1
 #define EXIT_CODE__EXITFLAG_NULL -2
 #define EXIT_CODE__ENTITY_NULL -3
 #define EXIT_CODE__NEURONCOUNT_ZERO -4
 #define EXIT_CODE__NEURONS_NULL -5
 
+// - Short versions
 #define NEURAL_NETWORK ((NeuralNetwork*)((EM_Entity*)interface->entity)->data)
 #define INPUT ((Input*)((EM_Entity*)interface->entity)->input)
 #define INPUT_COUNT ((int)((EM_Entity*)interface->entity)->inputCount)
 #define OUTPUT ((Output*)((EM_Entity*)interface->entity)->output)
 #define OUTPUT_COUNT ((int)((EM_Entity*)interface->entity)->outputCount)
 
+// Neuron Input
 typedef struct _Input_ {
     double input; // Input current
     void* target; // Target neuron for the input
 } Input;
 
+// Neuron Output
 typedef struct _Output_ {
     void* source;  // Source neuron
     double output; // Output current
 } Output;
 
+// Registry Table for Neurotransmitters
+typedef struct _NeurotransmitterRegistryTable_ {
+    uint id;                                              // ID for the neurotransmitter
+    char* name;                                           // Name for the neurotransmitter
+    short vType;                                          // Type of void* value
+    void* (*applyFunc)(void* neuralNetwork, void* value); // The function to apply the neuro transmitter
+} NeurotransmitterRegistryTable;
+
+// Neurotransmitter
+typedef struct _Neurotransmitter_ {
+    uint transmitter; // Which neurotransmitter this is
+    void* value;      // Pointer to the transmitters value
+} Neurotransmitter;
+
+// Neuron
 typedef struct _Neuron_ {
-    double input;             // Input current
-    void** output;            // Neuron pointer array for outputs
-    double* synapticStrength; // Strength of the connections
-    double outputCount;       // Number of outputs (integers only)
-    double tau;               // Leak intensity
-    double V;                 // Membrane potential
-    double V_threshold;       // Membrane threshold
-    double V_rest;            // Membrane resting potential
-    double V_reset;           // Membrane reset potential
-    clock_t now, then;        // Delta time variables
-    double shutdownDeltaTime; // Delta time from before the shutdown
-    double restTime;          // Reset time
-    bool resetFlag;           // Reset flag
+    double input;                        // Input current
+    void** output;                       // Neuron pointer array for outputs
+    double* synapticStrength;            // Strength of the connections
+    unsigned long long outputCount;      // Number of outputs
+    Neurotransmitter* neurotransmitters; // Neurotransmitter list
+    double tau;                          // Leak intensity
+    double V;                            // Membrane potential
+    double V_threshold;                  // Membrane threshold
+    double V_rest;                       // Membrane resting potential
+    double V_reset;                      // Membrane reset potential
+    clock_t now, then;                   // Delta time variables
+    double shutdownDeltaTime;            // Delta time from before the shutdown
+    double restTime;                     // Reset time
+    bool resetFlag;                      // Reset flag
 } Neuron;
 
+// Neural Network
 typedef struct _NeuralNetwork_ {
-    Neuron* neurons; // Array of neurons
-    int neuronCount; // Number of neurons
+    NeurotransmitterRegistryTable* ntmReg; // Neurotransmitter register
+    int ntmRegSize;                        // Size of the neurotransmitter register plus 1
+    Neuron* neurons;                       // Array of neurons
+    unsigned long long neuronCount;        // Number of neurons plus 1
 } NeuralNetwork;
