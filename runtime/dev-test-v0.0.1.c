@@ -93,9 +93,11 @@ int CPlugin_main(PluginInterface* interface) {
 
 				if(NEURAL_NETWORK->neurons[n].V > NEURAL_NETWORK->neurons[n].V_threshold) {
 					NEURAL_NETWORK->neurons[n].V = NEURAL_NETWORK->neurons[n].V_reset;
-					double temp = NEURAL_NETWORK->neurons[n].V / (double)NEURAL_NETWORK->neurons[n].outputCount;
-					for(int o = 0; o <= NEURAL_NETWORK->neurons[n].outputCount; o++) {
-						((Neuron*)((Neuron**)NEURAL_NETWORK->neurons[n].output)[o])->input += (temp / NEURAL_NETWORK->neurons[n].synapticStrength[o]);
+					if(NEURAL_NETWORK->neurons[n].outputCount > 0) {
+						double temp = NEURAL_NETWORK->neurons[n].V / (double)NEURAL_NETWORK->neurons[n].outputCount;
+						for(int o = 0; o <= NEURAL_NETWORK->neurons[n].outputCount; o++) {
+							((Neuron*)((Neuron**)NEURAL_NETWORK->neurons[n].output)[o])->input += (temp * NEURAL_NETWORK->neurons[n].synapticStrength[o]);
+						}
 					}
 				}
 				NEURAL_NETWORK->neurons[n].then = NEURAL_NETWORK->neurons[n].now;
