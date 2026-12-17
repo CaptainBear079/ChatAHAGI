@@ -1,4 +1,6 @@
-#include "dev-test-v0.0.1.h"
+#include "CPlugin.h"
+#include "CPlugin_init.c"
+#include "CPlugin_destroy.c"
 
 int CPlugin_main(PluginInterface* interface) {
 	// Security check
@@ -6,7 +8,8 @@ int CPlugin_main(PluginInterface* interface) {
 		fprintf(
 			stderr,
 			"[%s V%d.%d.%d][Inst: ?] FATAL ERROR: interface is NULL.\n    Exit code: %d\n",
-			CPLUGIN__NAME, CPLUGIN__MAJOR_V, CPLUGIN__MINOR_V, CPLUGIN__PATCH, EXIT_CODE__INTERFACE_NULL
+			CPLUGIN__NAME, CPLUGIN__MAJOR_V, CPLUGIN__MINOR_V, CPLUGIN__PATCH,
+			EXIT_CODE__INTERFACE_NULL
 		);
 		return EXIT_CODE__INTERFACE_NULL; // interface is NULL
 	}
@@ -14,7 +17,8 @@ int CPlugin_main(PluginInterface* interface) {
 		fprintf(
 			stderr,
 			"[%s V%d.%d.%d][Inst: ?] FATAL ERROR: interface->entity is NULL.\n    Exit code: %d\n",
-			CPLUGIN__NAME, CPLUGIN__MAJOR_V, CPLUGIN__MINOR_V, CPLUGIN__PATCH, EXIT_CODE__ENTITY_NULL
+			CPLUGIN__NAME, CPLUGIN__MAJOR_V, CPLUGIN__MINOR_V, CPLUGIN__PATCH,
+			EXIT_CODE__ENTITY_NULL
 		);
 		return EXIT_CODE__ENTITY_NULL; // interface->entity is NULL
 	}
@@ -22,7 +26,8 @@ int CPlugin_main(PluginInterface* interface) {
 		fprintf(
 			stderr,
 			"[%s V%d.%d.%d][Inst: %s] FATAL ERROR: interface->exitFlag is NULL.\n    Exit code: %d\n",
-			CPLUGIN__NAME, CPLUGIN__MAJOR_V, CPLUGIN__MINOR_V, CPLUGIN__PATCH, ((EM_Entity*)interface->entity)->name, EXIT_CODE__EXITFLAG_NULL
+			CPLUGIN__NAME, CPLUGIN__MAJOR_V, CPLUGIN__MINOR_V, CPLUGIN__PATCH, ((EM_Entity*)interface->entity)->name,
+			EXIT_CODE__EXITFLAG_NULL
 		);
 		return EXIT_CODE__EXITFLAG_NULL; // interface->exitFlag is NULL
 	}
@@ -31,7 +36,8 @@ int CPlugin_main(PluginInterface* interface) {
 		fprintf(
 			stderr,
 			"[%s V%d.%d.%d][Inst: %s] FATAL ERROR: Model doesn't have neurons.\n    Exit code: %d\n",
-			CPLUGIN__NAME, CPLUGIN__MAJOR_V, CPLUGIN__MINOR_V, CPLUGIN__PATCH, ((EM_Entity*)interface->entity)->name, EXIT_CODE__NEURONCOUNT_ZERO
+			CPLUGIN__NAME, CPLUGIN__MAJOR_V, CPLUGIN__MINOR_V, CPLUGIN__PATCH, ((EM_Entity*)interface->entity)->name,
+			EXIT_CODE__NEURONCOUNT_ZERO
 		);
 		return EXIT_CODE__NEURONCOUNT_ZERO; // NEURAL_NETWORK->neuronCount is zero
 	}
@@ -39,9 +45,18 @@ int CPlugin_main(PluginInterface* interface) {
 		fprintf(
 			stderr,
 			"[%s V%d.%d.%d][Inst: %s] FATAL ERROR: NEURAL_NETWORK->neurons is NULL.\n    Exit code: %d\n",
-			CPLUGIN__NAME, CPLUGIN__MAJOR_V, CPLUGIN__MINOR_V, CPLUGIN__PATCH, ((EM_Entity*)interface->entity)->name, EXIT_CODE__NEURONS_NULL
+			CPLUGIN__NAME, CPLUGIN__MAJOR_V, CPLUGIN__MINOR_V, CPLUGIN__PATCH, ((EM_Entity*)interface->entity)->name,
+			EXIT_CODE__NEURONS_NULL
 		);
 		return EXIT_CODE__NEURONS_NULL; // NEURAL_NETWORK->neurons is NULL
+	}
+
+	// Init neurotransmitters
+	{
+		int r = CPlugin_init(interface, NEURAL_NETWORK->ntmRegPlugin);
+		if(r != 0) {
+			return r;
+		}
 	}
 
 	// Main loop
@@ -64,7 +79,17 @@ int CPlugin_main(PluginInterface* interface) {
 
 		// - Resolve Neurotransmitters
 		for(int n = 0; n < NEURAL_NETWORK->neuronCount; n++) {
-			for(int t = 0; t < NEURAL_NETWORK->ntmRegSize; t++) {
+			for(int t = 0; t < NEURAL_NETWORK->neurons[n].ntmCount; t++) {
+				if(NEURAL_NETWORK->neurons[n].neurotransmitters[t].transmitter >= NEURAL_NETWORK->ntmRegSize) {
+					fprintf(
+						stderr,
+						"[%s V%d.%d.%d][Inst: %s] FATAL ERROR: Invalid neurotransmitter.\n    Exit code: %d\n",
+						CPLUGIN__NAME, CPLUGIN__MAJOR_V, CPLUGIN__MINOR_V, CPLUGIN__PATCH, ((EM_Entity*)interface->entity)->name,
+						EXIT_CODE__NTM_INVALID
+					);
+					CPlugin_destroy(interface);
+					return EXIT_CODE__NTM_INVALID; // Invalid neurotransmitter
+				}
 				NEURAL_NETWORK->ntmReg[NEURAL_NETWORK->neurons[n].neurotransmitters[t].transmitter].applyFunc(
 					NEURAL_NETWORK, NEURAL_NETWORK->neurons[n].neurotransmitters[t].value
 				);
@@ -111,5 +136,6 @@ int CPlugin_main(PluginInterface* interface) {
 	}
 
 	// Return normally
+	CPlugin_destroy(interface);
 	return 0;
 }

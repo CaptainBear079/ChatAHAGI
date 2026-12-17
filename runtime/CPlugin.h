@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <math.h>
+#include <string.h>
 
 // Defines
 // - Standard plugin info defines
@@ -14,11 +15,18 @@
 #define CPLUGIN__PATCH 0
 
 // - Exit codes
-#define EXIT_CODE__INTERFACE_NULL -1
-#define EXIT_CODE__EXITFLAG_NULL -2
-#define EXIT_CODE__ENTITY_NULL -3
-#define EXIT_CODE__NEURONCOUNT_ZERO -4
-#define EXIT_CODE__NEURONS_NULL -5
+//   - CPlugin_init
+#define EXIT_CODE__HANDLE_NULL -1
+#define EXIT_CODE__NTMREG_NULL -2
+#define EXIT_CODE__NTMREGSIZE_ZERO -3
+
+//   - CPlugin_main
+#define EXIT_CODE__INTERFACE_NULL -4
+#define EXIT_CODE__EXITFLAG_NULL -5
+#define EXIT_CODE__ENTITY_NULL -6
+#define EXIT_CODE__NEURONCOUNT_ZERO -7
+#define EXIT_CODE__NEURONS_NULL -8
+#define EXIT_CODE__NTM_INVALID -9
 
 // - Short versions
 #define NEURAL_NETWORK ((NeuralNetwork*)((EM_Entity*)interface->entity)->data)
@@ -47,6 +55,8 @@ typedef struct _NeurotransmitterRegistryTable_ {
     void* (*applyFunc)(void* neuralNetwork, void* value); // The function to apply the neuro transmitter
 } NeurotransmitterRegistryTable;
 
+typedef NeurotransmitterRegistryTable NtmReg;
+
 // Neurotransmitter
 typedef struct _Neurotransmitter_ {
     uint transmitter; // Which neurotransmitter this is
@@ -60,6 +70,7 @@ typedef struct _Neuron_ {
     double* synapticStrength;            // Strength of the connections
     unsigned long long outputCount;      // Number of outputs
     Neurotransmitter* neurotransmitters; // Neurotransmitter list
+    int ntmCount;                        // Neurotransmitter count
     double tau;                          // Leak intensity
     double V;                            // Membrane potential
     double V_threshold;                  // Membrane threshold
@@ -73,6 +84,8 @@ typedef struct _Neuron_ {
 
 // Neural Network
 typedef struct _NeuralNetwork_ {
+    void* ntmHandle;                       // Neurotransmitter register handle
+    char* ntmRegPlugin;                    // Neurotransmitter register plugin
     NeurotransmitterRegistryTable* ntmReg; // Neurotransmitter register
     int ntmRegSize;                        // Size of the neurotransmitter register plus 1
     Neuron* neurons;                       // Array of neurons
