@@ -96,7 +96,7 @@ int CPlugin_main(PluginInterface* interface) {
 					return EXIT_CODE__NTM_INVALID; // Invalid neurotransmitter
 				}
 				NEURAL_NETWORK->ntmReg[NEURAL_NETWORK->neurons[n].neurotransmitters[t].transmitter].applyFunc(
-					NEURAL_NETWORK, NEURAL_NETWORK->neurons[n].neurotransmitters[t].value
+					NEURAL_NETWORK, n, NEURAL_NETWORK->neurons[n].neurotransmitters[t].value
 				);
 			}
 			

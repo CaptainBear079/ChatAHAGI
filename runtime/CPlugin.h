@@ -49,10 +49,10 @@ typedef struct _Output_ {
 
 // Registry Table for Neurotransmitters
 typedef struct _NeurotransmitterRegistryTable_ {
-    uint id;                                             // ID for the neurotransmitter
-    char* name;                                          // Name for the neurotransmitter
-    short vType;                                         // Type of void* value
-    void (*applyFunc)(void* neuralNetwork, void* value); // The function to apply the neuro transmitter
+    uint id;                                                                        // ID for the neurotransmitter
+    char* name;                                                                     // Name for the neurotransmitter
+    short vType;                                                                    // Type of void* value
+    void (*applyFunc)(void* neuralNetwork, unsigned long long neuron, void* value); // The function to apply the neuro transmitter
 } NeurotransmitterRegistryTable;
 
 typedef NeurotransmitterRegistryTable NtmReg;
