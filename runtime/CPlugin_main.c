@@ -77,8 +77,13 @@ int CPlugin_main(PluginInterface* interface) {
 			INPUT[i].input = 0.0;
 		}
 
-		// - Resolve Neurotransmitters
+		// - Update neuron
 		for(int n = 0; n < NEURAL_NETWORK->neuronCount; n++) {
+			// Get deltaTime
+			NEURAL_NETWORK->neurons[n].now = clock();
+			deltaTime = (double)(NEURAL_NETWORK->neurons[n].now - NEURAL_NETWORK->neurons[n].then) / (double)CLOCKS_PER_SEC;
+
+			// - Resolve Neurotransmitters
 			for(int t = 0; t < NEURAL_NETWORK->neurons[n].ntmCount; t++) {
 				if(NEURAL_NETWORK->neurons[n].neurotransmitters[t].transmitter >= NEURAL_NETWORK->ntmRegSize) {
 					fprintf(
@@ -94,14 +99,7 @@ int CPlugin_main(PluginInterface* interface) {
 					NEURAL_NETWORK, NEURAL_NETWORK->neurons[n].neurotransmitters[t].value
 				);
 			}
-		}
-
-		// - Update neuron
-		for(int n = 0; n < NEURAL_NETWORK->neuronCount; n++) {
-			// Get deltaTime
-			NEURAL_NETWORK->neurons[n].now = clock();
-			deltaTime = (double)(NEURAL_NETWORK->neurons[n].now - NEURAL_NETWORK->neurons[n].then) / (double)CLOCKS_PER_SEC;
-
+			
 			// Update .resetFlag
 			if(deltaTime >= NEURAL_NETWORK->neurons[n].restTime) {
 				NEURAL_NETWORK->neurons[n].resetFlag = false;
@@ -117,13 +115,14 @@ int CPlugin_main(PluginInterface* interface) {
 				NEURAL_NETWORK->neurons[n].input = 0.0;
 
 				if(NEURAL_NETWORK->neurons[n].V > NEURAL_NETWORK->neurons[n].V_threshold) {
-					NEURAL_NETWORK->neurons[n].V = NEURAL_NETWORK->neurons[n].V_reset;
 					if(NEURAL_NETWORK->neurons[n].outputCount > 0) {
 						double temp = NEURAL_NETWORK->neurons[n].V / (double)NEURAL_NETWORK->neurons[n].outputCount;
-						for(int o = 0; o <= NEURAL_NETWORK->neurons[n].outputCount; o++) {
+						for(int o = 0; o < NEURAL_NETWORK->neurons[n].outputCount; o++) {
 							((Neuron*)((Neuron**)NEURAL_NETWORK->neurons[n].output)[o])->input += (temp * NEURAL_NETWORK->neurons[n].synapticStrength[o]);
 						}
 					}
+					NEURAL_NETWORK->neurons[n].V = NEURAL_NETWORK->neurons[n].V_reset;
+					NEURAL_NETWORK->neurons[n].resetFlag = true;
 				}
 				NEURAL_NETWORK->neurons[n].then = NEURAL_NETWORK->neurons[n].now;
 			}
