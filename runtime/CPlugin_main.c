@@ -96,7 +96,10 @@ int CPlugin_main(PluginInterface* interface) {
 					return EXIT_CODE__NTM_INVALID; // Invalid neurotransmitter
 				}
 				NEURAL_NETWORK->ntmReg[NEURAL_NETWORK->neurons[n].neurotransmitters[t].transmitter].applyFunc(
-					NEURAL_NETWORK, n, NEURAL_NETWORK->neurons[n].neurotransmitters[t].value
+					NEURAL_NETWORK,
+					n,
+					&(NEURAL_NETWORK->neurons[n].neurotransmitters[t]),
+					NEURAL_NETWORK->neurons[n].neurotransmitters[t].value
 				);
 			}
 			
@@ -113,6 +116,10 @@ int CPlugin_main(PluginInterface* interface) {
 				// Calculate membrane potential
 				NEURAL_NETWORK->neurons[n].V += (deltaTime / NEURAL_NETWORK->neurons[n].tau) * (-(NEURAL_NETWORK->neurons[n].V - NEURAL_NETWORK->neurons[n].V_rest) + NEURAL_NETWORK->neurons[n].input);
 				NEURAL_NETWORK->neurons[n].input = 0.0;
+
+				if(NEURAL_NETWORK->neurons[n].V < NEURAL_NETWORK->neurons[n].V_rest) {
+					NEURAL_NETWORK->neurons[n].V = NEURAL_NETWORK->neurons[n].V_rest;
+				}
 
 				if(NEURAL_NETWORK->neurons[n].V > NEURAL_NETWORK->neurons[n].V_threshold) {
 					if(NEURAL_NETWORK->neurons[n].outputCount > 0) {

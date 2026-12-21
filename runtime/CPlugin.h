@@ -55,7 +55,7 @@ typedef struct _NeurotransmitterRegistryTable_ {
     void (*applyFunc)(             // The function to apply the neuro transmitter
         void* neuralNetwork,       // Neural network
         unsigned long long neuron, // Target neuron
-        void* ntmRegEntry,         // Neurotransmitter Registry entry
+        void* ntm,                 // Neurotransmitter
         void* value                // Neurotransmitter value
     );
 } NeurotransmitterRegistryTable;
