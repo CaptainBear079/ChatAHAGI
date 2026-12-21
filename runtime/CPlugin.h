@@ -49,18 +49,24 @@ typedef struct _Output_ {
 
 // Registry Table for Neurotransmitters
 typedef struct _NeurotransmitterRegistryTable_ {
-    uint id;                                                                        // ID for the neurotransmitter
-    char* name;                                                                     // Name for the neurotransmitter
-    short vType;                                                                    // Type of void* value
-    void (*applyFunc)(void* neuralNetwork, unsigned long long neuron, void* value); // The function to apply the neuro transmitter
+    uint id;                       // ID for the neurotransmitter
+    char* name;                    // Name for the neurotransmitter
+    void* defaultStaticValue;      // Default static value (like the effect strength table for dopamine)
+    void (*applyFunc)(             // The function to apply the neuro transmitter
+        void* neuralNetwork,       // Neural network
+        unsigned long long neuron, // Target neuron
+        void* ntmRegEntry,         // Neurotransmitter Registry entry
+        void* value                // Neurotransmitter value
+    );
 } NeurotransmitterRegistryTable;
 
 typedef NeurotransmitterRegistryTable NtmReg;
 
 // Neurotransmitter
 typedef struct _Neurotransmitter_ {
-    uint transmitter; // Which neurotransmitter this is
-    void* value;      // Pointer to the transmitters value
+    uint transmitter;   // Which neurotransmitter this is
+    void* value;        // Pointer to the transmitters value
+    void* dynamicValue; // Table of dynamic values (like the effect strength table for dopamine)
 } Neurotransmitter;
 
 // Neuron
