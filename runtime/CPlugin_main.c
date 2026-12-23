@@ -85,7 +85,7 @@ int CPlugin_main(PluginInterface* interface) {
 
 			// - Resolve Neurotransmitters
 			for(int t = 0; t < NEURAL_NETWORK->neurons[n].ntmCount; t++) {
-				if(NEURAL_NETWORK->neurons[n].neurotransmitters[t].transmitter >= NEURAL_NETWORK->ntmRegSize) {
+				if(t >= NEURAL_NETWORK->ntmRegSize) {
 					fprintf(
 						stderr,
 						"[%s V%d.%d.%d][Inst: %s] FATAL ERROR: Invalid neurotransmitter.\n    Exit code: %d\n",
@@ -95,12 +95,41 @@ int CPlugin_main(PluginInterface* interface) {
 					CPlugin_destroy(interface);
 					return EXIT_CODE__NTM_INVALID; // Invalid neurotransmitter
 				}
-				NEURAL_NETWORK->ntmReg[NEURAL_NETWORK->neurons[n].neurotransmitters[t].transmitter].applyFunc(
+				NEURAL_NETWORK->ntmReg[t].applyFunc(
 					NEURAL_NETWORK,
 					n,
-					&(NEURAL_NETWORK->neurons[n].neurotransmitters[t]),
-					NEURAL_NETWORK->neurons[n].neurotransmitters[t].value
+					&(NEURAL_NETWORK->neurons[n].ntm[t])
 				);
+			}
+
+			// - Resolve Neurotransmitter Generators
+			for(int tg = 0; tg < NEURAL_NETWORK->neurons[n].ntmGenCount; tg++) {
+				if(NEURAL_NETWORK->neurons[n].ntmGens[tg].transmitter >= NEURAL_NETWORK->ntmRegSize) {
+					fprintf(
+						stderr,
+						"[%s V%d.%d.%d][Inst: %s] FATAL ERROR: Invalid neurotransmitter to generate.\n    Exit code: %d\n",
+						CPLUGIN__NAME, CPLUGIN__MAJOR_V, CPLUGIN__MINOR_V, CPLUGIN__PATCH, ((EM_Entity*)interface->entity)->name,
+						EXIT_CODE__NTMGEN_NTM_INVALID
+					);
+					CPlugin_destroy(interface);
+					return EXIT_CODE__NTMGEN_NTM_INVALID; // Invalid neurotransmitter
+				}
+				if(NEURAL_NETWORK->neurons[n].ntmGens[tg].customGen != NULL) {
+					NEURAL_NETWORK->neurons[n].ntmGens[tg].customGen(
+						NEURAL_NETWORK,
+						n,
+						&(NEURAL_NETWORK->neurons[n].ntm[NEURAL_NETWORK->neurons[n].ntmGens[tg].transmitter]),
+						&(NEURAL_NETWORK->neurons[n].ntmGens[tg])
+					);
+				}
+				else {
+					NEURAL_NETWORK->ntmReg[NEURAL_NETWORK->neurons[n].ntmGens[tg].transmitter].genNtm(
+						NEURAL_NETWORK,
+						n,
+						&(NEURAL_NETWORK->neurons[n].ntm[NEURAL_NETWORK->neurons[n].ntmGens[tg].transmitter]),
+						&(NEURAL_NETWORK->neurons[n].ntmGens[tg])
+					);
+				}
 			}
 			
 			// Update .resetFlag
